@@ -1,0 +1,31 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:kavial/main.dart';
+
+void main() {
+  // Test para verificar la UI de la pantalla de Login
+  testWidgets('Login screen UI smoke test', (WidgetTester tester) async {
+    // 1. Carga el widget principal de tu aplicación (MyApp).
+    // Como MyApp define LoginScreen como la pantalla de inicio, esto es lo que se mostrará.
+    await tester.pumpWidget(const MyApp());
+
+    // 2. Verifica que los elementos clave de la pantalla de login estén presentes.
+
+    // Busca el título de la AppBar.
+    expect(find.text('Iniciar Sesión'), findsOneWidget);
+
+    // Busca el texto grande de 'LOGIN'
+    expect(find.text('LOGIN'), findsOneWidget);
+
+    // Busca las etiquetas de los campos de texto.
+    expect(find.text('Email'), findsOneWidget);
+    expect(find.text('Contraseña'), findsOneWidget);
+
+    // Busca el botón para ingresar por su texto.
+    expect(find.widgetWithText(ElevatedButton, 'INGRESAR'), findsOneWidget);
+
+    // 3. (Opcional) Verifica que no haya textos de la pantalla anterior.
+    expect(find.text('welcome drivers'), findsNothing);
+    expect(find.text('inicio de prubaw'), findsNothing);
+  });
+}

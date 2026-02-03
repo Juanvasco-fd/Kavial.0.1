@@ -1,0 +1,69 @@
+// lib/services/notification_service.dart
+// ✅ CLASE DEDICADA PARA GESTIONAR LAS NOTIFICACIONES
+
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:permission_handler/permission_handler.dart';
+
+class NotificationService {
+  // Usamos un patrón Singleton para asegurar una única instancia de este servicio.
+  static final NotificationService _instance = NotificationService._internal();
+  factory NotificationService() => _instance;
+  NotificationService._internal();
+
+  final FlutterLocalNotificationsPlugin _notificationsPlugin = FlutterLocalNotificationsPlugin();
+
+  Future<void> init() async {
+    // 1. SOLICITAR PERMISOS
+    // Usamos permission_handler para pedir permiso de notificaciones de forma explícita.
+    if (await Permission.notification.isDenied) {
+      await Permission.notification.request();
+    }
+
+    // 2. CONFIGURACIÓN DE INICIALIZACIÓN PARA CADA PLATAFORMA
+    
+    // Android: Usamos el ícono por defecto de la app. 
+    // Flutter crea '@mipmap/ic_launcher' por defecto.
+    const AndroidInitializationSettings initializationSettingsAndroid =
+        AndroidInitializationSettings('@mipmap/ic_launcher');
+
+    // iOS: (Configuración básica, se puede expandir en el futuro)
+    const DarwinInitializationSettings initializationSettingsIOS = DarwinInitializationSettings(
+      requestAlertPermission: true,
+      requestBadgePermission: true,
+      requestSoundPermission: true,
+    );
+
+    // 3. INICIALIZAR EL PLUGIN
+    const InitializationSettings initializationSettings = InitializationSettings(
+      android: initializationSettingsAndroid,
+      iOS: initializationSettingsIOS,
+    );
+
+    await _notificationsPlugin.initialize(initializationSettings);
+  }
+
+  /// Muestra una notificación simple de forma inmediata.
+  Future<void> showSimpleNotification({required String title, required String body}) async {
+    const AndroidNotificationDetails androidDetails = AndroidNotificationDetails(
+      'high_importance_channel', // ID único del canal
+      'Notificaciones Importantes',   // Nombre del canal visible para el usuario
+      channelDescription: 'Este canal se usa para notificaciones cruciales.',
+      importance: Importance.max,
+      priority: Priority.high,
+      ticker: 'ticker',
+    );
+
+    const NotificationDetails notificationDetails = NotificationDetails(android: androidDetails);
+
+    await _notificationsPlugin.show(
+      0,         // ID de la notificación
+      title,     // Título
+      body,      // Cuerpo
+      notificationDetails,
+    );
+  }
+
+  // Aquí, en el futuro, añadiremos más métodos como:
+  // - showScheduledNotification() para las alertas de SOAT/Tecno.
+  // - cancelNotification() para cancelar una notificación programada.
+}
